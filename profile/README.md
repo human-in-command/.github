@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/logo.png" alt="Human in Command" width="128" style="border-radius: 24px;">
+
 # Human in Command
 
 **Local-first open-source infrastructure for AI agents that work for you — never behind your back.**
