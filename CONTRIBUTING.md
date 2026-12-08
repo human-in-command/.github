@@ -23,13 +23,20 @@ tests and project-specific rules: read it first.
 
 ## Changing code
 
-- One topic per pull request, linked to its issue (`Closes #N`).
+- One topic per pull request, linked to its issue (`Fixes #N` or `Closes #N`). `main` is protected:
+  nothing is pushed to it directly.
 - For a large change, discuss it in an issue first, before opening the pull request.
-- **Commits cite the issue**: `#123: short summary`, in English.
+- **Pull request titles follow the common convention**: `<type>[!]: <summary> (#<issue>)`, in English,
+  with `<type>` in `feat`, `fix`, `perf`, `refactor`, `docs`, `ci`, `chore`, `test`.
+  - `(#<issue>)` is required for `feat`, `fix`, and `perf` (optional for `refactor`, `docs`, `ci`, `chore`, `test`).
+  - Pull requests are squash-merged using the PR title as the commit title on `main`.
+  - Release notes (and `changelog.json`) are generated automatically from merged pull requests when a
+    version is tagged — **do not maintain a hand-written `CHANGELOG.md`**.
 - Run the repository's tests and checks before opening the pull request (see its `AGENTS.md`).
 - **Before 1.0, no compatibility aliases.** A rename or removal happens in one change together with
-  all callers, docs and tests, and is listed under **Breaking** in the changelog with the migration
-  step. Persisted data (database, configuration) goes through a migration, never a dual read.
+  all callers, docs and tests. Mark the PR title with `!` (e.g. `feat!: ...`) and add a `## Breaking`
+  section in the PR description explaining the migration step. Persisted data (database, configuration)
+  goes through a migration, never a dual read.
 - AI and agents are welcome under our [AI policy](AI_POLICY.md).
 
 ## Conduct
