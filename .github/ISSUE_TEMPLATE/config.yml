@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/human-in-command/.github/blob/main/SECURITY.md
+    about: Report security issues privately, never in a public issue.
+  - name: Contributing guide
+    url: https://github.com/human-in-command/.github/blob/main/CONTRIBUTING.md
+    about: How we work, how to report and how to contribute.

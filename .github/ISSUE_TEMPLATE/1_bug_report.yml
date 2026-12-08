@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as documented.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        **Never paste secrets, tokens, real messages or personal data.** Use synthetic examples.
+        Security issues go through private reporting, not public issues: see the security policy linked below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the problem in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact commands or actions, with synthetic data.
+      placeholder: |
+        1. Run `...`
+        2. See `...`
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or logs (redacted)
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Version and platform
+      placeholder: "e.g. 0.4.0, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This report contains no secrets, tokens or personal data.
+          required: true

@@ -1,0 +1,26 @@
+name: Epic
+description: A larger goal split into sub-issues (maintainers).
+type: Epic
+body:
+  - type: markdown
+    attributes:
+      value: Track the work as **sub-issues** of this issue. Keep this description short and stable.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: The outcome, in one or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is in, and what is explicitly out.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we will know the epic is complete.
+    validations:
+      required: true
