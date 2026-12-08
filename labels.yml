@@ -6,7 +6,7 @@
 - {name: "security",         color: "b60205", description: "Security hardening or concern (vulnerabilities: private reporting)"}
 - {name: "docs",             color: "0075ca", description: "Documentation"}
 - {name: "ux",               color: "d4c5f9", description: "User or agent experience"}
-- {name: "breaking",         color: "e11d21", description: "Breaking change: needs a changelog migration note"}
+- {name: "breaking",         color: "e11d21", description: "Breaking change: PR title uses ! and includes a ## Breaking section"}
 - {name: "status: needs triage", color: "fbca04", description: "Not reviewed by a maintainer yet"}
 - {name: "status: needs info",   color: "fef2c0", description: "Waiting for details from the reporter"}
 - {name: "status: blocked",      color: "5319e7", description: "Blocked by another issue or an external decision"}
