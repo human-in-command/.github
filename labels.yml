@@ -1,0 +1,14 @@
+# Common labels for every Human in Command repository.
+# Issue types (Bug, Feature, Task, Epic) are organization-level: labels only add what types do not say.
+# Repositories add their own `area:*` labels. Applied by scripts/sync-labels.sh (idempotent).
+- {name: "good first issue", color: "7057ff", description: "Good for newcomers"}
+- {name: "help wanted",      color: "008672", description: "Extra attention is wanted"}
+- {name: "security",         color: "b60205", description: "Security hardening or concern (vulnerabilities: private reporting)"}
+- {name: "docs",             color: "0075ca", description: "Documentation"}
+- {name: "ux",               color: "d4c5f9", description: "User or agent experience"}
+- {name: "breaking",         color: "e11d21", description: "Breaking change: needs a changelog migration note"}
+- {name: "status: needs triage", color: "fbca04", description: "Not reviewed by a maintainer yet"}
+- {name: "status: needs info",   color: "fef2c0", description: "Waiting for details from the reporter"}
+- {name: "status: blocked",      color: "5319e7", description: "Blocked by another issue or an external decision"}
+- {name: "duplicate",        color: "cfd3d7", description: "Already reported"}
+- {name: "wontfix",          color: "ffffff", description: "Will not be worked on"}
