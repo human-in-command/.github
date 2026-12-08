@@ -1,6 +1,7 @@
 name: Feature request
 description: Suggest a change or a new capability.
 type: Feature
+projects: ["human-in-command/1"]
 body:
   - type: textarea
     id: problem
