@@ -36,7 +36,7 @@ AI agents should amplify human judgment, not bypass it. Every tool built under *
 
 **Human in Command** is an open collective — whether you build agent runtimes, connectors, UX, security audits, or documentation, you are welcome here:
 
-- **Explore & test**: try any repository locally and open an issue with feedback or edge cases.
+- **Explore & test**: try any repository locally, report bugs via issues, or propose ideas in Discussions (`Ideas`).
 - **Contribute code or docs**: pick an open issue, propose a connector or improvement, and open a pull request.
 - **Read first**: our [contributing guide](https://github.com/human-in-command/.github/blob/main/CONTRIBUTING.md) and [AI and agent policy](https://github.com/human-in-command/.github/blob/main/AI_POLICY.md) — agent-assisted work is welcome, with a human in command.
 - **Join the organization**: active contributors can be invited as members and maintainers — start by introducing yourself in an issue or pull request on any repo.

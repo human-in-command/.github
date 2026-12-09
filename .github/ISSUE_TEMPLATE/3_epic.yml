@@ -1,7 +1,6 @@
 name: Epic
 description: A larger goal split into sub-issues (maintainers).
 type: Epic
-projects: ["human-in-command/1"]
 body:
   - type: markdown
     attributes:

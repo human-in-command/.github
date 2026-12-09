@@ -1,7 +1,6 @@
 name: Bug report
 description: Something does not work as documented.
 type: Bug
-projects: ["human-in-command/1"]
 body:
   - type: markdown
     attributes:
