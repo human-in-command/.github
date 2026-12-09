@@ -6,20 +6,28 @@ tests and project-specific rules: read it first.
 
 ## How we track work
 
-- **GitHub Issues are the single source of truth.** Bugs, features and plans live in the issues
-  of the repository they concern. One topic lives in one place, never mirrored elsewhere.
+- **Ideas and proposals live in GitHub Discussions (`Ideas`).** Start there for any new feature,
+  improvement or exploration. Maintainers promote validated ideas to issues.
+- **GitHub Issues are the validated backlog** of each repository: confirmed bugs, validated
+  features/tasks, epics and validated studies (`study` label — research and recommendation only,
+  no branch or pull request until a decision is made).
+- **One roadmap project per product** (e.g. **Agora**, **Visum**). New issues are never added to a
+  roadmap automatically; maintainers place triaged work on the product's own project.
 - **Issue types**: `Bug`, `Feature`, `Task`, and `Epic` for larger goals. An epic tracks its work
   as **sub-issues**.
-- **Labels** add what the type does not say: area, status, `good first issue`, `help wanted`
+- **Labels** add what the type does not say: area, status, `study`, `good first issue`, `help wanted`
   (see [`labels.yml`](labels.yml)).
+- **Origin & privacy**: issues opened by maintainers note their origin neutrally (e.g. maintainer
+  request, study, community discussion #N), never internal links or personal data.
 - **Older references**: commits made before the move to GitHub Issues cite keys from the maintainers'
   previous internal tracker. They are kept as history and need no action.
 
 ## Reporting
 
-- Use the issue forms. Write for a public audience: **no secrets, tokens, real messages or
-  personal data**, synthetic examples only.
-- Security issues: never in a public issue. Follow [`SECURITY.md`](SECURITY.md).
+- **Bugs**: use the Bug report form. Write for a public audience: **no secrets, tokens, real
+  messages or personal data**, synthetic examples only.
+- **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.
+- **Security issues**: never in a public issue or discussion. Follow [`SECURITY.md`](SECURITY.md).
 
 ## Changing code
 
