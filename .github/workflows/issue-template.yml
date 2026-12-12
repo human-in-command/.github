@@ -25,18 +25,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Refuse to run without a resolved pinned commit
-        if: ${{ !github.action_ref }}
+        if: ${{ !job.workflow_sha }}
         run: |
-          echo "::error::github.action_ref is empty: the caller did not resolve to a pinned commit"
+          echo "::error::job.workflow_sha is empty: the caller did not resolve to a pinned commit"
           exit 1
 
       - name: Check out this repository at the pinned commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          repository: human-in-command/.github
-          # The same commit the caller pinned, so the script, the forms and
-          # this workflow always match.
-          ref: ${{ github.action_ref }}
+          # The job context carries this reusable workflow's own repository
+          # and commit: checking them out keeps the script, the forms and
+          # this workflow on the exact version the caller pinned.
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           persist-credentials: false
 
       - name: Set up Python
