@@ -33,6 +33,8 @@ tests and project-specific rules: read it first.
   SHA, which labels a non-conforming issue `needs-template` and keeps one comment listing the
   missing sections. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
   Feature form.
+  The `issue-number` input is a number: a caller that also offers `workflow_dispatch` (whose inputs
+  arrive as text) passes `${{ fromJSON(github.event.issue.number || inputs.issue-number) }}`.
 - **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.
 - **Security issues**: never in a public issue or discussion. Follow [`SECURITY.md`](SECURITY.md).
 
