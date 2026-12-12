@@ -26,6 +26,8 @@ tests and project-specific rules: read it first.
 
 - **Bugs**: use the Bug report form. Write for a public audience: **no secrets, tokens, real
   messages or personal data**, synthetic examples only.
+- **Issues follow a form** (Bug report, Feature or task, Epic). With `gh issue create`, which skips
+  forms, reproduce the form's `###` headings in the body.
 - **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.
 - **Security issues**: never in a public issue or discussion. Follow [`SECURITY.md`](SECURITY.md).
 

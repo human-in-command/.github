@@ -1,0 +1,38 @@
+name: Feature or task
+description: Validated work for the backlog (maintainers). New ideas go to Discussions.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **For maintainers.** New ideas and proposals start in the repository's **Discussions → Ideas**.
+        This form tracks validated features, tasks and studies.
+        **Never paste secrets, tokens, real messages or personal data.** Use synthetic examples.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: What is missing or painful, and for whom. For a study, the question to answer.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Proposed behavior
+      description: What should happen once this is done. For a study, the expected recommendation.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Observable conditions that show the work is complete.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This issue contains no secrets, tokens or personal data.
+          required: true
