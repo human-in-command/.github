@@ -28,6 +28,11 @@ tests and project-specific rules: read it first.
   messages or personal data**, synthetic examples only.
 - **Issues follow a form** (Bug report, Feature or task, Epic). With `gh issue create`, which skips
   forms, reproduce the form's `###` headings in the body.
+- **Enforcement**: repositories can call the reusable workflow of this repository
+  ([`.github/workflows/issue-template.yml`](.github/workflows/issue-template.yml)), pinned by commit
+  SHA, which labels a non-conforming issue `needs-template` and keeps one comment listing the
+  missing sections. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
+  Feature form.
 - **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.
 - **Security issues**: never in a public issue or discussion. Follow [`SECURITY.md`](SECURITY.md).
 

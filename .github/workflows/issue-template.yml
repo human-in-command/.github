@@ -1,0 +1,59 @@
+name: Issue template check
+
+# Reusable check, shared by the organization's repositories: it labels
+# `needs-template` an issue whose body does not contain every required
+# section of one of the applicable forms in .github/ISSUE_TEMPLATE/, and
+# keeps a single comment listing the missing sections of the closest form.
+# Repositories opt in with a caller workflow pinned to a commit of this
+# repository (SHA pinning is an organization rule).
+
+on:
+  workflow_call:
+    inputs:
+      issue-number:
+        description: Number of the issue to check.
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check the issue against the forms
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse to run without a resolved pinned commit
+        if: ${{ !job.workflow_sha }}
+        run: |
+          echo "::error::job.workflow_sha is empty: the caller did not resolve to a pinned commit"
+          exit 1
+
+      - name: Check out this repository at the pinned commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The job context carries this reusable workflow's own repository
+          # and commit: checking them out keeps the script, the forms and
+          # this workflow on the exact version the caller pinned.
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML to parse the issue forms
+        run: pip install pyyaml==6.0.2
+
+      # The issue title and body never reach a shell: the script only
+      # receives the repository and the issue number, and reads everything
+      # else through the GitHub API.
+      - name: Check the issue and apply the needs-template label
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE_CHECK_REPOSITORY: ${{ github.repository }}
+          ISSUE_CHECK_NUMBER: ${{ inputs.issue-number }}
+        run: python3 tools/issue_template.py apply
