@@ -10,6 +10,7 @@
 - {name: "study",            color: "1d76db", description: "Validated study or exploration: no code or PR until decided"}
 - {name: "status: needs triage", color: "fbca04", description: "Not reviewed by a maintainer yet"}
 - {name: "status: needs info",   color: "fef2c0", description: "Waiting for details from the reporter"}
+- {name: "needs-template",       color: "d93f0b", description: "Issue does not follow one of the issue forms"}
 - {name: "status: blocked",      color: "5319e7", description: "Blocked by another issue or an external decision"}
 - {name: "duplicate",        color: "cfd3d7", description: "Already reported"}
 - {name: "wontfix",          color: "ffffff", description: "Will not be worked on"}
