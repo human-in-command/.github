@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Reject commits carrying Co-Authored-By trailers.
+# Enable locally with: git config core.hooksPath .githooks
+set -eu
+
+msg_file="${1:?usage: commit-msg <commit-msg-file>}"
+
+if grep -Eiq '^[[:space:]]*Co-Authored-By:' "$msg_file"; then
+  echo "error: Co-Authored-By trailers are forbidden in Human in Command repositories." >&2
+  echo "Remove the Co-Authored-By line(s) and retry the commit." >&2
+  exit 1
+fi

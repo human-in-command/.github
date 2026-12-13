@@ -25,6 +25,7 @@ not ship its own copy. How to contribute: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ```sh
 python3 -m unittest tools/issue_template_test.py          # needs PyYAML; CI runs it
+python3 -m unittest tools/commit_hygiene_test.py
 scripts/sync-labels.sh <owner/repo> --dry-run
 scripts/sync-protect-main.sh <owner/repo> --dry-run
 ```
