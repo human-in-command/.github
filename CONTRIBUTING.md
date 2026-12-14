@@ -56,6 +56,20 @@ tests and project-specific rules: read it first.
   goes through a migration, never a dual read.
 - AI and agents are welcome under our [AI policy](AI_POLICY.md).
 
+## Releases
+
+Repositories follow a trunk-based release model on `main` with SemVer tags:
+
+- **`main` stays green**: every merged pull request passes GitHub Actions CI. Local development and
+  testing pull directly from `main` without a permanent `develop` branch.
+- **Release candidates (`vX.Y.Z-rc.N`)**: tagged from a green `main` whenever a batch is ready for
+  real-world testing. Published as a GitHub **Pre-release** (and Docker `:rc` tag when applicable;
+  PEP 440 `X.Y.ZrcN` for Python packages) — never updating `Latest`, `:latest`, or `:X.Y`.
+- **Final releases (`vX.Y.Z`)**: tagged once a release candidate has held cleanly (or for targeted
+  patches `vX.Y.Z+1`). Published as GitHub **Latest** and updates stable tags (`:latest`, `:X.Y`).
+- **Urgent hotfixes**: if `main` has diverged from a published release, branch `release/vX.Y` from
+  the tag, cherry-pick the fix, tag `vX.Y.Z+1`, and drop the branch once merged.
+
 ## Conduct
 
 Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
