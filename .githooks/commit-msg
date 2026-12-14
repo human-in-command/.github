@@ -1,12 +1,18 @@
 #!/usr/bin/env sh
-# Reject commits carrying Co-Authored-By trailers.
+# Reject commits carrying Co-Authored-By / Claude-Session trailers or
+# auto-injected AI tool attribution banners (e.g. "Generated with Claude Code").
 # Enable locally with: git config core.hooksPath .githooks
 set -eu
 
 msg_file="${1:?usage: commit-msg <commit-msg-file>}"
 
-if grep -Eiq '^[[:space:]]*Co-Authored-By:' "$msg_file"; then
-  echo "error: Co-Authored-By trailers are forbidden in Human in Command repositories." >&2
-  echo "Remove the Co-Authored-By line(s) and retry the commit." >&2
+if grep -Eiq \
+  -e '^[[:space:]]*Co-Authored-By:' \
+  -e '^[[:space:]]*Claude-Session:' \
+  -e '^[[:space:]]*🤖[[:space:]]*Generated[[:space:]]+(with|by)([[:space:]]|$)' \
+  -e '^[[:space:]]*([-*>][[:space:]]*)?(🤖[[:space:]]*)?Generated[[:space:]]+(with|by)[[:space:]]+\[?(Claude([[:space:]]+Code)?|Codex|Cursor|GitHub[[:space:]]+Copilot|Copilot|Gemini([[:space:]]+CLI)?|Aider|Windsurf|Cline|OpenCode)([^[:alnum:]]|$)' \
+  "$msg_file"; then
+  echo "error: forbidden trailer or auto-injected AI attribution banner in commit message." >&2
+  echo "Remove Co-Authored-By / Claude-Session / 'Generated with ...' line(s) and retry." >&2
   exit 1
 fi

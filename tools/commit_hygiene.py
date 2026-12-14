@@ -1,4 +1,4 @@
-"""Check pull requests and commit messages for forbidden trailers.
+"""Check pull requests and commit messages for forbidden trailers and bot banners.
 
 Used both locally (via `check-message <path>`) and by the reusable
 `.github/workflows/commit-hygiene.yml` workflow (`check-pr`).
@@ -18,15 +18,29 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-FORBIDDEN_TRAILER_RE = re.compile(r"(?im)^[ \t]*co-authored-by:[ \t]*.*$")
+FORBIDDEN_TRAILER_RE = re.compile(r"(?i)^[ \t]*co-authored-by:[ \t]*.*$")
+FORBIDDEN_LINE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    FORBIDDEN_TRAILER_RE,
+    re.compile(r"(?i)^[ \t]*claude-session:[ \t]*.*$"),
+    re.compile(r"(?i)^[ \t]*🤖[ \t]*generated[ \t]+(?:with|by)\b.*$"),
+    re.compile(
+        r"(?i)^[ \t]*(?:[-*•>][ \t]*)?(?:🤖[ \t]*)?generated[ \t]+(?:with|by)[ \t]+\[?"
+        r"(?:claude(?:\s+code)?|codex|cursor|github\s+copilot|copilot|"
+        r"gemini(?:\s+cli)?|aider|windsurf|cline|opencode)\b.*$"
+    ),
+)
 API_BASE = "https://api.github.com"
 
 
 def find_forbidden_trailers(text: str | None) -> list[str]:
-    """Return every line matching a forbidden Co-Authored-By trailer."""
+    """Return every line matching a forbidden trailer or auto-injected bot banner."""
     if not text:
         return []
-    return [m.group(0).strip() for m in FORBIDDEN_TRAILER_RE.finditer(text)]
+    matches: list[str] = []
+    for raw_line in text.splitlines():
+        if any(pat.match(raw_line) for pat in FORBIDDEN_LINE_PATTERNS):
+            matches.append(raw_line.strip())
+    return matches
 
 
 def _github_get(url: str, token: str) -> tuple[Any, str | None]:
