@@ -11,7 +11,7 @@ tests and project-specific rules: read it first.
 - **GitHub Issues are the validated backlog** of each repository: confirmed bugs, validated
   features/tasks, epics and validated studies (`study` label — research and recommendation only,
   no branch or pull request until a decision is made).
-- **One roadmap project per product** (e.g. **Agora**, **Visum**). New issues are never added to a
+- **One roadmap project per product** (e.g. **Odea**, **Visum**). New issues are never added to a
   roadmap automatically; maintainers place triaged work on the product's own project.
 - **Issue types**: `Bug`, `Feature`, `Task`, and `Epic` for larger goals. An epic tracks its work
   as **sub-issues**.

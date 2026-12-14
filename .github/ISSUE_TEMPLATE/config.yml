@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Propose an idea for Agora (Discussions)
-    url: https://github.com/human-in-command/agora/discussions/categories/ideas
-    about: Suggest a feature, improvement or study for Agora before it becomes an issue.
+  - name: Propose an idea for Odea (Discussions)
+    url: https://github.com/human-in-command/odea/discussions/categories/ideas
+    about: Suggest a feature, improvement or study for Odea before it becomes an issue.
   - name: Propose an idea for Visum (Discussions)
     url: https://github.com/human-in-command/visum/discussions/categories/ideas
     about: Suggest a feature, improvement or study for Visum before it becomes an issue.
