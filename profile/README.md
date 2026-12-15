@@ -15,7 +15,7 @@
 | **[Odea](https://github.com/human-in-command/odea)** | **[Visum](https://github.com/human-in-command/visum)** |
 | :---: | :---: |
 | [![Odea routing overview](https://raw.githubusercontent.com/human-in-command/odea/main/docs/screenshots/odea-routing-overview.png)](https://human-in-command.github.io/odea/) | [![Visum local architecture](https://raw.githubusercontent.com/human-in-command/visum/main/docs/assets/visum-architecture.png)](https://human-in-command.github.io/visum/) |
-| One provider-agnostic interface for native CLI agents and local models (Ollama, vLLM); client ZDR and personal repos side by side; solo to multi-tenant org; zero AI inside. | Local SQLite relational memory and code-enforced send gate for email, Teams, and calendar; zero third-party mail SaaS, zero tokens; a local guardrail, not a vault. |
+| One provider-agnostic interface for native CLI agents and local models (Ollama, vLLM); client ZDR and personal repos side by side; solo to multi-tenant org; zero AI inside. | Local SQLite relational memory and code-enforced send gate for email, Teams, calendar and phone messaging (SMS, WhatsApp, Google Messages); zero third-party mail SaaS, zero tokens; a local guardrail, not a vault. |
 | **[Showcase](https://human-in-command.github.io/odea/)** · [Repository](https://github.com/human-in-command/odea) | **[Showcase](https://human-in-command.github.io/visum/)** · [Repository](https://github.com/human-in-command/visum) |
 
 ---
