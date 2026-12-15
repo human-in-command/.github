@@ -43,6 +43,9 @@ tests and project-specific rules: read it first.
 - One topic per pull request, linked to its issue (`Fixes #N` or `Closes #N`). `main` is protected:
   nothing is pushed to it directly.
 - For a large change, discuss it in an issue first, before opening the pull request.
+- **Draft or ready?** Open your pull request as a draft while you are still working on it: we may
+  comment, but we will not merge it. When it is finished, click "Ready for review". Only you decide
+  that, never a maintainer. We then review it, and merge it or tell you what is missing.
 - **Pull request titles follow the common convention**: `<type>[!]: <summary> (#<issue>)`, in English,
   with `<type>` in `feat`, `fix`, `perf`, `refactor`, `docs`, `ci`, `chore`, `test`.
   - `(#<issue>)` is required for `feat`, `fix`, and `perf` (optional for `refactor`, `docs`, `ci`, `chore`, `test`).
