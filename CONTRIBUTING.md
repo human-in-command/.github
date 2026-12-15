@@ -38,6 +38,15 @@ tests and project-specific rules: read it first.
 - **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.
 - **Security issues**: never in a public issue or discussion. Follow [`SECURITY.md`](SECURITY.md).
 
+## Taking an issue
+
+**Want to take an issue?** Check first that nobody is assigned to it: we assign ourselves to the
+issues we work on. Then comment on it, and we will assign it to you for 14 days. Tell us if you need
+more time; otherwise we free it for someone else.
+
+You can also open a pull request directly on an issue nobody is assigned to. In that case, you take
+the risk that someone else is working on it at the same time, and the person assigned goes first.
+
 ## Changing code
 
 - One topic per pull request, linked to its issue (`Fixes #N` or `Closes #N`). `main` is protected:
