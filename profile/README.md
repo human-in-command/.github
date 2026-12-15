@@ -1,20 +1,12 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/logo.png" alt="Human in Command" width="128" style="border-radius: 24px;">
+<a href="https://human-in-command.github.io/"><img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/hic-weave.webp" alt="Humans and AI. One weave. Agent threads and one golden human thread meet in the Human in Command emblem and leave it as a single braid." width="100%"></a>
 
-# Human in Command
-
-**Humans and AI. One weave.**
-
-*Open-source, local-first tools where AI agents and people work as one team — no embedded AI, zero tokens consumed by our tools, boundaries enforced in configurable code instead of bloated prompts.*
+*Open-source, local-first tools for human–AI cooperation, on your own machines.*
 
 **[human-in-command.github.io](https://human-in-command.github.io/)**
 
 </div>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/hic-loop-en.png" alt="From incoming message to sealed send: Visum local briefing, Odea team thread, human decision in For you, and code-verified SHA-256 send" width="100%">
-</p>
 
 ---
 
