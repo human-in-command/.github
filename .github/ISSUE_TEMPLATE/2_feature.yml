@@ -1,6 +1,5 @@
 name: Feature or task
 description: Validated work for the backlog (maintainers). New ideas go to Discussions.
-type: Feature
 body:
   - type: markdown
     attributes:

@@ -14,7 +14,6 @@ import issue_template  # noqa: E402
 BUG_FORM_YAML = """\
 name: Bug report
 description: Something does not work as documented.
-type: Bug
 body:
   - type: markdown
     attributes:
@@ -62,7 +61,6 @@ body:
 FEATURE_FORM_YAML = """\
 name: Feature or task
 description: Validated work for the backlog (maintainers).
-type: Feature
 body:
   - type: textarea
     id: problem
@@ -94,7 +92,6 @@ body:
 EPIC_FORM_YAML = """\
 name: Epic
 description: A larger goal split into sub-issues (maintainers).
-type: Epic
 body:
   - type: textarea
     id: goal
@@ -174,6 +171,7 @@ class ParseFormTests(unittest.TestCase):
     def test_checkbox_options_make_the_heading_required(self) -> None:
         form = issue_template.parse_form(FEATURE_FORM_YAML, "2_feature.yml")
         assert form is not None
+        self.assertEqual(form.form_type, "Feature")
         self.assertEqual(
             form.required_headings,
             ("Problem or need", "Proposed behavior", "Acceptance criteria", "Checks"),
@@ -182,6 +180,7 @@ class ParseFormTests(unittest.TestCase):
     def test_optional_fields_are_not_required(self) -> None:
         form = issue_template.parse_form(EPIC_FORM_YAML, "3_epic.yml")
         assert form is not None
+        self.assertEqual(form.form_type, "Epic")
         self.assertEqual(form.required_headings, ("Goal", "Done when"))
 
     def test_non_form_files_are_rejected(self) -> None:
