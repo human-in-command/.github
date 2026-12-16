@@ -74,6 +74,24 @@ class GitHubError(RuntimeError):
     """A GitHub API call failed."""
 
 
+def _form_type_from_filename(filename: str) -> str:
+    """Issue type of a form, derived from its filename.
+
+    GitHub rejects a ``type`` key in issue forms, so the type this check
+    maps issues to comes from the filename instead: ``1_bug_report.yml``
+    is a Bug form, ``2_feature.yml`` a Feature form, ``3_epic.yml`` an
+    Epic form. An unknown filename carries no type.
+    """
+    stem = Path(filename).stem.lower()
+    if "bug" in stem:
+        return "Bug"
+    if "epic" in stem:
+        return "Epic"
+    if "feature" in stem:
+        return "Feature"
+    return ""
+
+
 def parse_form(text: str, filename: str = "<memory>") -> IssueForm | None:
     """Parse one issue form; None when the file is not a form."""
     try:
@@ -104,11 +122,10 @@ def parse_form(text: str, filename: str = "<memory>") -> IssueForm | None:
             headings.append(label.strip())
 
     name = data.get("name")
-    form_type = data.get("type")
     return IssueForm(
         filename=filename,
         name=name.strip() if isinstance(name, str) and name.strip() else filename,
-        form_type=form_type.strip() if isinstance(form_type, str) else "",
+        form_type=_form_type_from_filename(filename),
         required_headings=tuple(headings),
     )
 
