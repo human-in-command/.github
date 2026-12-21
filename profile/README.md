@@ -12,10 +12,10 @@
 
 ## Projects
 
-| **[Odea](https://github.com/human-in-command/odea)** | **[Visum](https://github.com/human-in-command/visum)** |
+| **[Odea](https://github.com/human-in-command/odea)** (`v1.0`) | **[Visum](https://github.com/human-in-command/visum)** (`v1.0`) |
 | :---: | :---: |
 | [![Odea routing overview](https://raw.githubusercontent.com/human-in-command/odea/main/docs/screenshots/odea-routing-overview.png)](https://human-in-command.github.io/odea/) | [![Visum local architecture](https://raw.githubusercontent.com/human-in-command/visum/main/docs/assets/visum-architecture.png)](https://human-in-command.github.io/visum/) |
-| One provider-agnostic interface for native CLI agents and local models (Ollama, vLLM); client ZDR and personal repos side by side; solo to multi-tenant org; zero AI inside. | Local SQLite relational memory and code-enforced send gate for email, Teams, calendar and phone messaging (SMS, WhatsApp, Google Messages); zero third-party mail SaaS, zero tokens; a local guardrail, not a vault. |
+| One provider-agnostic interface for native CLI agents (Claude Code, Codex, Gemini, Cursor, OpenCode, Grok Build, ZCode, Pi, Mistral Vibe) and local models (Ollama, vLLM); client ZDR and personal repos side by side; zero AI inside. | Single static Go binary with local SQLite relational memory and a code-enforced send gate for mail, Teams, calendar and optional phone bridges; zero third-party mail SaaS, zero tokens consumed by Visum; a local guardrail, not a vault. |
 | **[Showcase](https://human-in-command.github.io/odea/)** · [Repository](https://github.com/human-in-command/odea) | **[Showcase](https://human-in-command.github.io/visum/)** · [Repository](https://github.com/human-in-command/visum) |
 
 ---
@@ -24,7 +24,7 @@
 
 1. **Platform boundaries over prompt and skill bloat** — agents stay focused on their job while configurable server or CLI gates enforce your rules in code.
 2. **Zero AI inside, zero extra tokens, zero third-party SaaS** — your state, memory, and threads stay on your own machines in open formats (PostgreSQL, SQLite, plain files), working with whichever models or subscriptions you choose.
-3. **Composable and open source (GNU AGPL-3.0)** — each project works standalone and connects cleanly over CLI and JSON.
+3. **Composable and open source (GNU AGPL-3.0)** — each project works standalone and connects cleanly over CLI and JSON. Internal, unmodified use carries no obligation to publish your own repositories; source must be shared only if you distribute or expose a modified version over a network.
 
 ---
 
@@ -32,7 +32,6 @@
 
 Other open-source tools run alongside Odea and Visum in our daily work:
 
-- **[It’s a Plan](https://itsaplan.dev/)** ([GitHub](https://github.com/croffasia/itsaplan)) — self-hosted task tracker, a backbone of our workflow that could almost be part of the suite.
 - **[Ollama](https://ollama.com/)**, **[vLLM](https://docs.vllm.ai/)** & **[OpenCode](https://opencode.ai/)** — local models and open CLI agent on your own hardware.
 - **[ONNX Runtime](https://onnxruntime.ai/)** — lightweight on-device inference powering Visum’s local semantic search.
 
@@ -40,10 +39,10 @@ Other open-source tools run alongside Odea and Visum in our daily work:
 
 ## Join & Contribute
 
-- **Explore and report**: try any repository locally, open an issue using the form, or start a topic in Discussions (`Ideas`).
+- **Explore, ask and report**: try any repository locally, open an issue using the form, or reach us publicly in GitHub Discussions (`Ideas` / `Show and tell` on [Odea](https://github.com/human-in-command/odea/discussions) or [Visum](https://github.com/human-in-command/visum/discussions)).
 - **Contribute**: read our [contributing guide](https://github.com/human-in-command/.github/blob/main/CONTRIBUTING.md) and [AI and agent policy](https://github.com/human-in-command/.github/blob/main/AI_POLICY.md) — agent-assisted work is welcome, with a human in command.
 - **Security**: never report vulnerabilities publicly — use GitHub Private Vulnerability Reporting ([`SECURITY.md`](https://github.com/human-in-command/.github/blob/main/SECURITY.md)).
 
 <div align="center">
-  <sub>Open source (GNU AGPL-3.0) · Local-first · <a href="https://human-in-command.github.io/">human-in-command.github.io</a></sub>
+  <sub>Open source (GNU AGPL-3.0) · Version 1.0 · Local-first · <a href="https://human-in-command.github.io/">human-in-command.github.io</a></sub>
 </div>
