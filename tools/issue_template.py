@@ -12,6 +12,9 @@ Applicable forms:
 - type Feature, type Task or the `study` label map to the Feature form;
 - anything else may satisfy any non-Epic form.
 
+A section added after the forms went live is required only for issues created
+since its date in ``HEADINGS_REQUIRED_SINCE``.
+
 Two modes:
 - ``check``: pure validation of one issue body (CLI arguments or the
   ISSUE_BODY, ISSUE_LABELS, ISSUE_TYPE, ISSUE_AUTHOR_TYPE variables);
@@ -26,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -45,6 +49,11 @@ FEATURE_LABELS = frozenset({"study"})
 # The Epic form is reserved for typed Epic issues: an untyped issue must not
 # pass the check by filling only "Goal" and "Done when".
 RESTRICTED_FORM_TYPES = frozenset({"epic"})
+# Sections added to the forms later, with the date they became required: an
+# issue created before that date is not flagged for missing one.
+HEADINGS_REQUIRED_SINCE = {
+    "Who raised this?": datetime(2026, 12, 25, tzinfo=timezone.utc),
+}
 
 API_BASE_URL = "https://api.github.com"
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -153,6 +162,23 @@ def heading_present(body: str, label: str) -> bool:
     return pattern.search(body or "") is not None
 
 
+def _required_headings(
+    form: IssueForm, created_at: datetime | None
+) -> tuple[str, ...]:
+    """Required sections of a form for an issue created at that time.
+
+    Without a creation time (an issue not created yet), all of them apply.
+    """
+    if created_at is None:
+        return form.required_headings
+    return tuple(
+        heading
+        for heading in form.required_headings
+        if heading not in HEADINGS_REQUIRED_SINCE
+        or created_at >= HEADINGS_REQUIRED_SINCE[heading]
+    )
+
+
 def _candidate_forms(
     forms: list[IssueForm], issue_type: str, labels_norm: frozenset[str]
 ) -> list[IssueForm]:
@@ -177,6 +203,7 @@ def evaluate_issue(
     issue_type: str,
     author_type: str,
     forms: list[IssueForm],
+    created_at: datetime | None = None,
 ) -> Verdict:
     """Decide whether an issue follows one of the applicable forms."""
     if (author_type or "").strip().lower() == "bot":
@@ -193,14 +220,13 @@ def evaluate_issue(
     closest_present = -1
     compliant = False
     for form in _candidate_forms(forms, issue_type_norm, labels_norm):
+        required = _required_headings(form, created_at)
         missing = tuple(
-            heading
-            for heading in form.required_headings
-            if not heading_present(body, heading)
+            heading for heading in required if not heading_present(body, heading)
         )
         if not missing:
             compliant = True
-        present = len(form.required_headings) - len(missing)
+        present = len(required) - len(missing)
         if present > closest_present:  # ties keep the first form in filename order
             closest, closest_missing, closest_present = form, missing, present
     return Verdict(
@@ -288,6 +314,13 @@ def _type_name(value: object) -> str:
     return value if isinstance(value, str) else ""
 
 
+def _creation_time(value: object) -> datetime | None:
+    """Creation time of an issue from the API's ISO 8601 text."""
+    if not isinstance(value, str) or not value:
+        return None
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
 def _find_own_comment(token: str, repository: str, number: int) -> int | None:
     """Id of this workflow's comment (marker and bot author), if any."""
     page = 1
@@ -361,6 +394,7 @@ def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) 
         issue_type=_type_name(issue.get("type")),
         author_type=(issue.get("user") or {}).get("type") or "",
         forms=forms,
+        created_at=_creation_time(issue.get("created_at")),
     )
 
     if verdict.exempt or verdict.compliant:

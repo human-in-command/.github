@@ -17,8 +17,9 @@ tests and project-specific rules: read it first.
   as **sub-issues**.
 - **Labels** add what the type does not say: area, status, `study`, `good first issue`, `help wanted`
   (see [`labels.yml`](labels.yml)).
-- **Origin & privacy**: issues opened by maintainers note their origin neutrally (e.g. maintainer
-  request, study, community discussion #N), never internal links or personal data.
+- **Origin & privacy**: every bug and feature issue says who raised it first, a person or an agent
+  (`### Who raised this?`), never with a name. Maintainers may add a neutral origin (e.g. study,
+  community discussion #N), never internal links or personal data.
 - **Older references**: commits made before the move to GitHub Issues cite keys from the maintainers'
   previous internal tracker. They are kept as history and need no action.
 
@@ -32,7 +33,7 @@ tests and project-specific rules: read it first.
   ([`.github/workflows/issue-template.yml`](.github/workflows/issue-template.yml)), pinned by commit
   SHA, which labels a non-conforming issue `needs-template` and keeps one comment listing the
   missing sections. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
-  Feature form.
+  Feature form. A section added later is required only for issues created since then.
   The `issue-number` input is a number: a caller that also offers `workflow_dispatch` (whose inputs
   arrive as text) passes `${{ fromJSON(github.event.issue.number || inputs.issue-number) }}`.
 - **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.

@@ -18,7 +18,11 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: The exact commands or actions, with synthetic data.
+      description: >-
+        The exact commands or actions, with synthetic data.
+        If you found the defect by reading the code and did not reproduce it,
+        say so, then give what you suppose: the version you read, the file,
+        the function and what you think goes wrong.
       placeholder: |
         1. Run `...`
         2. See `...`
@@ -40,6 +44,19 @@ body:
     attributes:
       label: Version and platform
       placeholder: "e.g. 0.4.0, Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Who raised this?
+      description: >-
+        Who noticed it first, not who wrote this issue. Never give a name.
+        If a person raised it, say in the text which part is their request
+        and which part is the author's own idea.
+      options:
+        - A person
+        - An agent
     validations:
       required: true
   - type: checkboxes

@@ -28,6 +28,19 @@ body:
       description: Observable conditions that show the work is complete.
     validations:
       required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Who raised this?
+      description: >-
+        Who noticed it first, not who wrote this issue. Never give a name.
+        If a person raised it, say in the text which part is their request
+        and which part is the author's own idea.
+      options:
+        - A person
+        - An agent
+    validations:
+      required: true
   - type: checkboxes
     id: checks
     attributes:
