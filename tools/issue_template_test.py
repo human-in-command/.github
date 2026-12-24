@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
 import sys
 import tempfile
@@ -300,6 +301,47 @@ class EvaluateIssueTests(unittest.TestCase):
         # Neither form complete: non-compliant, but both are candidates.
         verdict = _evaluate("### Goal\nonly an epic-ish body\n")
         self.assertFalse(verdict.compliant)
+
+
+class LaterHeadingTests(unittest.TestCase):
+    """The real forms, with a section that became required at a known date."""
+
+    HEADING = "Who raised this?"
+    BEFORE = datetime(2026, 12, 24, 23, 59, 59, tzinfo=timezone.utc)
+    SINCE = datetime(2026, 12, 25, tzinfo=timezone.utc)
+
+    def setUp(self) -> None:
+        self.forms = issue_template.load_forms(issue_template.DEFAULT_TEMPLATES_DIR)
+
+    def _missing(self, body: str, issue_type: str, created_at) -> tuple[str, ...]:
+        return _evaluate(
+            body, issue_type=issue_type, forms=self.forms, created_at=created_at
+        ).missing
+
+    def test_older_issue_is_not_flagged(self) -> None:
+        self.assertEqual(self._missing(_bug_body(), "Bug", self.BEFORE), ())
+        self.assertEqual(self._missing(_feature_body(), "Feature", self.BEFORE), ())
+
+    def test_new_issue_needs_the_section(self) -> None:
+        for created_at in (self.SINCE, None):
+            for body, issue_type in ((_bug_body(), "Bug"), (_feature_body(), "Task")):
+                with self.subTest(created_at=created_at, issue_type=issue_type):
+                    self.assertEqual(
+                        self._missing(body, issue_type, created_at), (self.HEADING,)
+                    )
+                    complete = f"{body}\n### {self.HEADING}\n\nAn agent\n"
+                    self.assertEqual(
+                        self._missing(complete, issue_type, created_at), ()
+                    )
+
+    def test_every_dated_heading_exists_in_the_forms(self) -> None:
+        headings = {h for form in self.forms for h in form.required_headings}
+        self.assertLessEqual(set(issue_template.HEADINGS_REQUIRED_SINCE), headings)
+
+    def test_creation_time_reads_the_api_format(self) -> None:
+        parse = issue_template._creation_time
+        self.assertEqual(parse("2026-12-25T00:00:00Z"), self.SINCE)
+        self.assertIsNone(parse(None))
 
 
 class CommentTests(unittest.TestCase):
