@@ -12,7 +12,7 @@
 
 ## Projects
 
-| **[Odea](https://github.com/human-in-command/odea)** (`v1.0`) | **[Visum](https://github.com/human-in-command/visum)** (`v1.0`) |
+| **[Odea](https://github.com/human-in-command/odea)** | **[Visum](https://github.com/human-in-command/visum)** |
 | :---: | :---: |
 | [![Odea routing overview](https://raw.githubusercontent.com/human-in-command/odea/main/docs/screenshots/odea-routing-overview.png)](https://human-in-command.github.io/odea/) | [![Visum local architecture](https://raw.githubusercontent.com/human-in-command/visum/main/docs/assets/visum-architecture.png)](https://human-in-command.github.io/visum/) |
 | One provider-agnostic interface for native CLI agents (Claude Code, Codex, Gemini, Cursor, OpenCode, Grok Build, ZCode, Pi, Mistral Vibe) and local models (Ollama, vLLM); client ZDR and personal repos side by side; zero AI inside. | Single static Go binary with local SQLite relational memory and a code-enforced send gate for mail, Teams, calendar and optional phone bridges; zero third-party mail SaaS, zero tokens consumed by Visum; a local guardrail, not a vault. |
@@ -44,5 +44,5 @@ Other open-source tools run alongside Odea and Visum in our daily work:
 - **Security**: never report vulnerabilities publicly — use GitHub Private Vulnerability Reporting ([`SECURITY.md`](https://github.com/human-in-command/.github/blob/main/SECURITY.md)).
 
 <div align="center">
-  <sub>Open source (GNU AGPL-3.0) · Version 1.0 · Local-first · <a href="https://human-in-command.github.io/">human-in-command.github.io</a></sub>
+  <sub>Open source (GNU AGPL-3.0) · Local-first · <a href="https://human-in-command.github.io/">human-in-command.github.io</a></sub>
 </div>
