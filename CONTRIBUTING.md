@@ -75,13 +75,14 @@ Repositories follow a trunk-based release model on `main` with SemVer tags:
 
 - **`main` stays green**: every merged pull request passes GitHub Actions CI. Local development and
   testing pull directly from `main` without a permanent `develop` branch.
-- **Release candidates (`vX.Y.Z-rc.N`)**: tagged from a green `main` whenever a batch is ready for
-  real-world testing. Published as a GitHub **Pre-release** (and Docker `:rc` tag when applicable;
-  PEP 440 `X.Y.ZrcN` for Python packages) — never updating `Latest`, `:latest`, or `:X.Y`.
-- **Final releases (`vX.Y.Z`)**: tagged once a release candidate has held cleanly (or for targeted
-  patches `vX.Y.Z+1`). Published as GitHub **Latest** and updates stable tags (`:latest`, `:X.Y`).
-- **Urgent hotfixes**: if `main` has diverged from a published release, branch `release/vX.Y` from
-  the tag, cherry-pick the fix, tag `vX.Y.Z+1`, and drop the branch once merged.
+- **Release candidates (`vX.Y.Z-rc.N`)**: tagged whenever a batch is ready for real-world testing.
+  Published as a GitHub **Pre-release** (and Docker `:rc` tag when applicable; PEP 440 `X.Y.ZrcN`
+  for Python packages) — never updating `Latest`, `:latest`, or `:X.Y`.
+- **Release branches (`release/X.Y`)**: cut from `main` at release-candidate freeze so `main` stays
+  open for the next minor version. Release candidates (`vX.Y.Z-rc.N`), the final release (`vX.Y.Z`)
+  and any targeted patches (`vX.Y.Z+1`) are tagged on `release/X.Y`. Fixes land on `main` first and
+  are backported to `release/X.Y` through a pull request (so CI runs and release notes stay
+  complete). Drop the branch once the next minor is stable.
 
 ## Conduct
 
