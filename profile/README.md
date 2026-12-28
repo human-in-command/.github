@@ -6,17 +6,42 @@
 
 **[human-in-command.github.io](https://human-in-command.github.io/)**
 
+<sub>
+  <a href="https://human-in-command.github.io/?lang=en">English</a> ·
+  <a href="https://human-in-command.github.io/fr/">Français</a> ·
+  <a href="https://human-in-command.github.io/zh-Hans/">简体中文</a> ·
+  <a href="https://human-in-command.github.io/zh-Hant/">繁體中文</a> ·
+  <a href="https://human-in-command.github.io/es/">Español</a> ·
+  <a href="https://human-in-command.github.io/pt-BR/">Português (Brasil)</a> ·
+  <a href="https://human-in-command.github.io/de/">Deutsch</a> ·
+  <a href="https://human-in-command.github.io/ja/">日本語</a> ·
+  <a href="https://human-in-command.github.io/ko/">한국어</a> ·
+  <a href="https://human-in-command.github.io/ru/">Русский</a> ·
+  <a href="https://human-in-command.github.io/uk/">Українська</a> ·
+  <a href="https://human-in-command.github.io/tr/">Türkçe</a>
+</sub>
+
 </div>
 
 ---
 
 ## Projects
 
-| **[Odea](https://github.com/human-in-command/odea)** | **[Visum](https://github.com/human-in-command/visum)** |
-| :---: | :---: |
-| [![Odea routing overview](https://raw.githubusercontent.com/human-in-command/odea/main/docs/screenshots/odea-routing-overview.png)](https://human-in-command.github.io/odea/) | [![Visum local architecture](https://raw.githubusercontent.com/human-in-command/visum/main/docs/assets/visum-architecture.png)](https://human-in-command.github.io/visum/) |
-| One provider-agnostic interface for native CLI agents (Claude Code, Codex, Gemini, Cursor, OpenCode, Grok Build, ZCode, Pi, Mistral Vibe) and local models (Ollama, vLLM); client ZDR and personal repos side by side; zero AI inside. | Single static Go binary with local SQLite relational memory and a code-enforced send gate for mail, Teams, calendar and optional phone bridges; zero third-party mail SaaS, zero tokens consumed by Visum; a local guardrail, not a vault. |
-| **[Showcase](https://human-in-command.github.io/odea/)** · [Repository](https://github.com/human-in-command/odea) | **[Showcase](https://human-in-command.github.io/visum/)** · [Repository](https://github.com/human-in-command/visum) |
+### [Odea](https://human-in-command.github.io/odea/)
+
+<a href="https://human-in-command.github.io/odea/"><img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/odea-how.webp" alt="Three steps in Odea: you ask in one sentence, your agents team up across your projects, and you decide when a question comes back to you." width="100%"></a>
+
+One place where your AI agents and your colleagues work in the same threads, on code or plain folders.
+
+**[See Odea](https://human-in-command.github.io/odea/)** · [Repository](https://github.com/human-in-command/odea)
+
+### [Visum](https://human-in-command.github.io/visum/)
+
+<a href="https://human-in-command.github.io/visum/"><img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/visum-how.webp" alt="A message comes in and Visum has four ways to go: stay quiet, reply on a topic you allowed, ask you, or hand over to the right person." width="100%"></a>
+
+Visum knows who is writing, what was said and what you allow. Your agent handles mail, Teams and calendar by your rules.
+
+**[See Visum](https://human-in-command.github.io/visum/)** · [Repository](https://github.com/human-in-command/visum)
 
 ---
 
