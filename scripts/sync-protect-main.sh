@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Apply the common Human in Command `protect-main` repository ruleset and merge settings
 # to one repository (idempotent). Preserves the repository's existing required CI status
-# checks and `allow_auto_merge` preference.
+# checks, merge queue and `allow_auto_merge` preference.
 #
 # Organization-level rulesets require a paid GitHub Team plan; this script keeps public
 # repositories aligned for free on GitHub Free.
@@ -16,16 +16,19 @@ profile="$here/rulesets/protect-main.json"
 
 existing_id="$(gh api "/repos/$repo/rulesets" --jq '.[] | select(.name == "protect-main") | .id' | head -n 1 || true)"
 existing_checks="[]"
+existing_queue="[]"
 if [ -n "$existing_id" ]; then
   existing_checks="$(gh api "/repos/$repo/rulesets/$existing_id" --jq '[.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]] // []')"
+  existing_queue="$(gh api "/repos/$repo/rulesets/$existing_id" --jq '[.rules[] | select(.type == "merge_queue") | {type, parameters}]')"
 fi
 
-payload="$(python3 - "$profile" "$existing_checks" <<'PY'
+payload="$(python3 - "$profile" "$existing_checks" "$existing_queue" <<'PY'
 import json, sys
 
 with open(sys.argv[1], encoding="utf-8") as f:
     cfg = json.load(f)
 checks = json.loads(sys.argv[2])
+queue = json.loads(sys.argv[3])
 
 ruleset = cfg["ruleset"]
 if checks:
@@ -40,6 +43,7 @@ if checks:
             ],
         },
     })
+ruleset["rules"].extend(queue)
 
 print(json.dumps({"repo_settings": cfg["repo_settings"], "ruleset": ruleset}, indent=2))
 PY
