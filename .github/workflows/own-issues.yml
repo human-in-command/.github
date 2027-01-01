@@ -1,0 +1,22 @@
+name: Issues of this repository
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  actions: write
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: own-issues-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Issue template check
+    uses: ./.github/workflows/issue-template.yml
+    with:
+      issue-number: ${{ github.event.issue.number }}

@@ -5,6 +5,7 @@ name: Issue template check
 # section of one of the applicable forms in .github/ISSUE_TEMPLATE/, or
 # whose summary, picture or example is absent, and keeps a single comment
 # listing what to add for the closest form.
+# A recent issue of the team stays closed until it is complete.
 # Repositories opt in with a caller workflow pinned to a commit of this
 # repository (SHA pinning is an organization rule).
 
