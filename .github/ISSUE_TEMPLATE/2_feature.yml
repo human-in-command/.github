@@ -8,6 +8,32 @@ body:
         This form tracks validated features, tasks and studies.
         **Never paste secrets, tokens, real messages or personal data.** Use synthetic examples.
   - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: >-
+        For someone who has read nothing else. One sentence on each line,
+        without internal words.
+      value: |
+        - **What happens:**
+        - **For whom:**
+        - **What changes:**
+    validations:
+      required: true
+  - type: dropdown
+    id: screen
+    attributes:
+      label: Does it change a screen?
+      description: >-
+        If yes, add a picture below, with invented data only, or a line
+        "No image: " with the reason. If no, add an example in a code block,
+        or a line "No example: " with the reason.
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true
+  - type: textarea
     id: problem
     attributes:
       label: Problem or need

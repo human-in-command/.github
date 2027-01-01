@@ -27,6 +27,7 @@ jobs:
       - name: Run tools unit tests
         run: |
           python3 -m unittest tools/issue_template_test.py
+          python3 -m unittest tools/issue_content_test.py
           python3 -m unittest tools/commit_hygiene_test.py
 
   commit-hygiene:

@@ -13,16 +13,22 @@ Applicable forms:
 - anything else may satisfy any non-Epic form.
 
 A section added after the forms went live is required only for issues created
-since its date in ``HEADINGS_REQUIRED_SINCE``.
+since its date in ``HEADINGS_REQUIRED_SINCE``. ``issue_content.py`` then checks
+what the newest sections say.
 
-Two modes:
+Three modes:
 - ``check``: pure validation of one issue body (CLI arguments or the
   ISSUE_BODY, ISSUE_LABELS, ISSUE_TYPE, ISSUE_AUTHOR_TYPE variables);
-  exits 1 when the issue would be labeled `needs-template`.
+  exits 1 when the issue would be labeled `needs-template`. Run it before
+  publishing an issue.
 - ``apply``: fetches the issue through the GitHub API (the title and the
   body never reach a shell), then adds or removes the `needs-template`
   label and keeps a single comment listing the missing sections of the
-  closest form (updated, never duplicated).
+  closest form (updated, never duplicated). It then runs again the gate of
+  the open pull requests that close this issue and had been refused.
+- ``gate``: refuses a pull request of the team (exit ``GATE_REFUSED``) while
+  an issue it closes, opened by the team, does not follow a form. Every other
+  pull request passes with the same sentence, and so does a failed read.
 """
 
 from __future__ import annotations
@@ -41,6 +47,8 @@ from typing import Any
 
 import yaml
 
+import issue_content
+
 LABEL_NAME = "needs-template"
 COMMENT_MARKER = "<!-- org-issue-template-check -->"
 # Labels that override the type-derived form.
@@ -53,7 +61,17 @@ RESTRICTED_FORM_TYPES = frozenset({"epic"})
 # issue created before that date is not flagged for missing one.
 HEADINGS_REQUIRED_SINCE = {
     "Who raised this?": datetime(2026, 12, 25, tzinfo=timezone.utc),
+    issue_content.SUMMARY_HEADING: datetime(2027, 1, 2, tzinfo=timezone.utc),
+    issue_content.SCREEN_HEADING: datetime(2027, 1, 2, tzinfo=timezone.utc),
 }
+TEAM_ASSOCIATIONS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
+GATE_REFUSED = 3
+GATE_PASSED = "OK: nothing to fix in an issue before merging"
+GATE_WORKFLOW = "issue-gate.yml"
+CLOSED_ISSUE = re.compile(
+    r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)\b", re.IGNORECASE
+)
+TITLE_ISSUE = re.compile(r"\(#(\d+)\)\s*$")
 
 API_BASE_URL = "https://api.github.com"
 _REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -77,6 +95,7 @@ class Verdict:
     compliant: bool
     closest: IssueForm | None
     missing: tuple[str, ...]
+    problems: tuple[str, ...] = ()
 
 
 class GitHubError(RuntimeError):
@@ -217,6 +236,7 @@ def evaluate_issue(
 
     closest: IssueForm | None = None
     closest_missing: tuple[str, ...] = ()
+    closest_problems: tuple[str, ...] = ()
     closest_present = -1
     compliant = False
     for form in _candidate_forms(forms, issue_type_norm, labels_norm):
@@ -224,16 +244,23 @@ def evaluate_issue(
         missing = tuple(
             heading for heading in required if not heading_present(body, heading)
         )
-        if not missing:
+        problems = (
+            issue_content.blocking_problems(body)
+            if issue_content.SUMMARY_HEADING in required
+            else ()
+        )
+        if not missing and not problems:
             compliant = True
         present = len(required) - len(missing)
         if present > closest_present:  # ties keep the first form in filename order
             closest, closest_missing, closest_present = form, missing, present
+            closest_problems = problems
     return Verdict(
         exempt=False,
         compliant=compliant,
         closest=closest,
         missing=closest_missing,
+        problems=closest_problems,
     )
 
 
@@ -246,17 +273,20 @@ def comment_markdown(verdict: Verdict) -> str:
         "This issue does not follow an organization issue form yet.",
         "",
         f"The closest form is **{form.name}** "
-        f"(`.github/ISSUE_TEMPLATE/{form.filename}`); "
-        "these required sections are missing from the body:",
+        f"(`.github/ISSUE_TEMPLATE/{form.filename}`). To add:",
         "",
     ]
-    lines += [f"- `### {heading}`" for heading in verdict.missing]
+    lines += [f"- the section `### {heading}`" for heading in verdict.missing]
+    lines += [f"- {problem}" for problem in verdict.problems]
     lines += [
         "",
         "Edit the issue to fill in one of the forms. With `gh issue create`, "
         "reproduce the form's `###` headings in the body. The "
-        f"`{LABEL_NAME}` label is removed automatically once every required "
-        "section of a form is present.",
+        f"`{LABEL_NAME}` label is removed automatically once the issue is "
+        "complete.",
+        "",
+        "If you are not part of the team, this is only advice: nothing is "
+        "refused, and we can complete the issue for you.",
         "",
     ]
     return "\n".join(lines)
@@ -297,7 +327,9 @@ def github_request(
         with urllib.request.urlopen(request) as response:
             raw = response.read().decode()
             return json.loads(raw) if raw else None
-    except urllib.error.HTTPError as err:
+    except urllib.error.URLError as err:
+        if not isinstance(err, urllib.error.HTTPError):
+            raise GitHubError(f"{method} {path}: {err.reason}") from err
         detail = err.read().decode(errors="replace")
         try:
             message = json.loads(detail).get("message", detail)
@@ -375,6 +407,103 @@ def _remove_label_and_comment(
         )
 
 
+def _label_names(issue: dict[str, Any]) -> list[str]:
+    return [
+        label["name"]
+        for label in issue.get("labels") or []
+        if isinstance(label, dict) and isinstance(label.get("name"), str)
+    ]
+
+
+def _evaluate_api_issue(issue: dict[str, Any], forms: list[IssueForm]) -> Verdict:
+    return evaluate_issue(
+        body=issue.get("body") or "",
+        labels=_label_names(issue),
+        issue_type=_type_name(issue.get("type")),
+        author_type=(issue.get("user") or {}).get("type") or "",
+        forms=forms,
+        created_at=_creation_time(issue.get("created_at")),
+    )
+
+
+def closed_issues(pull: dict[str, Any]) -> list[int]:
+    """Issues a pull request closes: closing words, or `(#N)` ending the title."""
+    numbers: list[str] = CLOSED_ISSUE.findall(pull.get("body") or "")
+    numbers += TITLE_ISSUE.findall(pull.get("title") or "")
+    return sorted({int(number) for number in numbers})
+
+
+def is_gated(pull: dict[str, Any], repository: str) -> bool:
+    """A branch of the repository itself (the team), not meant for a release."""
+    head = (pull.get("head") or {}).get("repo") or {}
+    base = (pull.get("base") or {}).get("ref") or ""
+    return head.get("full_name") == repository and not base.startswith("release/")
+
+
+def refused_issues(
+    repository: str, pull: dict[str, Any], forms: list[IssueForm], token: str
+) -> dict[int, Verdict]:
+    refused: dict[int, Verdict] = {}
+    for number in closed_issues(pull):
+        try:
+            issue = github_request("GET", f"/repos/{repository}/issues/{number}", token)
+        except GitHubError as err:
+            print(f"::warning::{err}")
+            continue
+        if (
+            "pull_request" in issue
+            or issue.get("state") != "open"
+            or issue.get("author_association") not in TEAM_ASSOCIATIONS
+        ):
+            continue
+        verdict = _evaluate_api_issue(issue, forms)
+        if not verdict.exempt and not verdict.compliant:
+            refused[number] = verdict
+    return refused
+
+
+def run_gate(repository: str, number: int, forms: list[IssueForm], token: str) -> int:
+    """Number 0 stands for a merge queue: its pull requests passed already."""
+    refused: dict[int, Verdict] = {}
+    if number:
+        pull = github_request("GET", f"/repos/{repository}/pulls/{number}", token)
+        if is_gated(pull, repository):
+            refused = refused_issues(repository, pull, forms, token)
+    if not refused:
+        print(GATE_PASSED)
+        return 0
+    for issue_number, verdict in refused.items():
+        print(f"Complete issue #{issue_number}, this check then runs again by itself:")
+        for heading in verdict.missing:
+            print(f"  - the section ### {heading}")
+        for problem in verdict.problems:
+            print(f"  - {problem}")
+    return GATE_REFUSED
+
+
+def rerun_gates(repository: str, number: int, token: str) -> None:
+    """Run again the refused gate of the open pull requests closing an issue."""
+    pulls = github_request(
+        "GET", f"/repos/{repository}/pulls?state=open&per_page=100", token
+    )
+    for pull in pulls or []:
+        if number not in closed_issues(pull) or not is_gated(pull, repository):
+            continue
+        runs = github_request(
+            "GET",
+            f"/repos/{repository}/actions/workflows/{GATE_WORKFLOW}/runs"
+            f"?head_sha={pull['head']['sha']}&per_page=1",
+            token,
+        )
+        for run in runs.get("workflow_runs") or []:
+            if run.get("conclusion") == "failure":
+                github_request(
+                    "POST",
+                    f"/repos/{repository}/actions/runs/{run['id']}/rerun-failed-jobs",
+                    token,
+                )
+
+
 def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) -> int:
     """Fetch the issue, check it, then apply the label and the comment."""
     issue = github_request("GET", f"/repos/{repository}/issues/{number}", token)
@@ -382,31 +511,23 @@ def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) 
         print(f"issue #{number} is not open: nothing to do")
         return 0
 
-    labels = [
-        label.get("name")
-        for label in issue.get("labels") or []
-        if isinstance(label, dict)
-    ]
-    has_label = LABEL_NAME in labels
-    verdict = evaluate_issue(
-        body=issue.get("body") or "",
-        labels=[label for label in labels if isinstance(label, str)],
-        issue_type=_type_name(issue.get("type")),
-        author_type=(issue.get("user") or {}).get("type") or "",
-        forms=forms,
-        created_at=_creation_time(issue.get("created_at")),
-    )
+    has_label = LABEL_NAME in _label_names(issue)
+    verdict = _evaluate_api_issue(issue, forms)
 
     if verdict.exempt or verdict.compliant:
         reason = "exempt (bot or epic)" if verdict.exempt else "follows a form"
         print(f"issue #{number}: {reason}: label and comment removed if present")
         _remove_label_and_comment(token, repository, number, has_label)
+        try:
+            rerun_gates(repository, number, token)
+        except GitHubError as err:
+            print(f"::warning::{err}")
         return 0
 
     assert verdict.closest is not None
     print(
-        f"issue #{number}: missing {len(verdict.missing)} section(s) of form "
-        f"{verdict.closest.name!r}: {', '.join(verdict.missing)}"
+        f"issue #{number}: to complete for form {verdict.closest.name!r}: "
+        f"{'; '.join(verdict.missing + verdict.problems)}"
     )
     if not has_label:
         _ensure_label_exists(token, repository)
@@ -437,7 +558,12 @@ def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) 
 
 def run_check(args: argparse.Namespace, forms: list[IssueForm]) -> int:
     """Pure validation; exit 1 when the issue would be labeled."""
-    body = args.body if args.body is not None else os.environ.get("ISSUE_BODY", "")
+    if args.body_file is not None:
+        body = args.body_file.read_text(encoding="utf-8")
+    elif args.body is not None:
+        body = args.body
+    else:
+        body = os.environ.get("ISSUE_BODY", "")
     raw_labels = (
         args.labels if args.labels is not None else os.environ.get("ISSUE_LABELS", "")
     )
@@ -451,6 +577,16 @@ def run_check(args: argparse.Namespace, forms: list[IssueForm]) -> int:
         else os.environ.get("ISSUE_AUTHOR_TYPE", "User")
     )
 
+    internal_words = (
+        args.title_words.read_text(encoding="utf-8").splitlines()
+        if args.title_words is not None
+        else []
+    )
+    for note in issue_content.advice(
+        args.title, body, [word.strip() for word in internal_words if word.strip()]
+    ):
+        print(f"ADVICE: {note}")
+
     verdict = evaluate_issue(body, labels, issue_type, author_type, forms)
     if verdict.exempt:
         print("OK: exempt (bot or epic)")
@@ -459,9 +595,11 @@ def run_check(args: argparse.Namespace, forms: list[IssueForm]) -> int:
     if verdict.compliant:
         print(f"OK: follows form {verdict.closest.name!r}")
         return 0
-    print(f"NEEDS-TEMPLATE: closest form {verdict.closest.name!r}, missing:")
+    print(f"NEEDS-TEMPLATE: closest form {verdict.closest.name!r}, to add:")
     for heading in verdict.missing:
         print(f"  - ### {heading}")
+    for problem in verdict.problems:
+        print(f"  - {problem}")
     return 1
 
 
@@ -474,6 +612,16 @@ def main(argv: list[str] | None = None) -> int:
     check_cmd = sub.add_parser("check", help="Validate one issue body (pure check)")
     check_cmd.add_argument(
         "--body", default=None, help="issue body (defaults to ISSUE_BODY)"
+    )
+    check_cmd.add_argument(
+        "--body-file", type=Path, default=None, help="file holding the issue body"
+    )
+    check_cmd.add_argument("--title", default="", help="issue title, for advice only")
+    check_cmd.add_argument(
+        "--title-words",
+        type=Path,
+        default=None,
+        help="file of internal words to avoid in a title, one per line (advice only)",
     )
     check_cmd.add_argument(
         "--labels",
@@ -516,6 +664,27 @@ def main(argv: list[str] | None = None) -> int:
         help=f"forms directory (defaults to {DEFAULT_TEMPLATES_DIR})",
     )
 
+    gate_cmd = sub.add_parser(
+        "gate", help="Refuse a team pull request whose issue is incomplete"
+    )
+    gate_cmd.add_argument(
+        "--repository",
+        default=None,
+        help="owner/repository (defaults to ISSUE_CHECK_REPOSITORY)",
+    )
+    gate_cmd.add_argument(
+        "--pull-request",
+        type=int,
+        default=None,
+        help="number, 0 in a merge queue (defaults to ISSUE_CHECK_PULL_REQUEST)",
+    )
+    gate_cmd.add_argument(
+        "--templates-dir",
+        type=Path,
+        default=DEFAULT_TEMPLATES_DIR,
+        help=f"forms directory (defaults to {DEFAULT_TEMPLATES_DIR})",
+    )
+
     args = parser.parse_args(argv)
     try:
         forms = load_forms(args.templates_dir)
@@ -532,20 +701,22 @@ def main(argv: list[str] | None = None) -> int:
         return run_check(args, forms)
 
     repository = args.repository or os.environ.get("ISSUE_CHECK_REPOSITORY", "")
-    raw_number = (
-        str(args.issue)
-        if args.issue is not None
-        else os.environ.get("ISSUE_CHECK_NUMBER", "")
+    given, variable = (
+        (args.issue, "ISSUE_CHECK_NUMBER")
+        if args.cmd == "apply"
+        else (args.pull_request, "ISSUE_CHECK_PULL_REQUEST")
     )
+    raw_number = str(given) if given is not None else os.environ.get(variable, "")
     token = os.environ.get("GITHUB_TOKEN", "")
     if not repository or not raw_number.isdigit() or not token:
         print(
-            "ERROR: apply needs --repository, --issue and GITHUB_TOKEN",
+            f"ERROR: {args.cmd} needs --repository, a number and GITHUB_TOKEN",
             file=sys.stderr,
         )
         return 1
+    run = run_apply if args.cmd == "apply" else run_gate
     try:
-        return run_apply(repository, int(raw_number), forms, token)
+        return run(repository, int(raw_number), forms, token)
     except GitHubError as err:
         print(f"ERROR: {err}", file=sys.stderr)
         return 1
