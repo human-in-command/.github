@@ -42,7 +42,7 @@ tests and project-specific rules: read it first.
 ## Taking an issue
 
 **Want to take an issue?** Check first that nobody is assigned to it: we assign ourselves to the
-issues we work on. Then comment on it, and we will assign it to you for 14 days. Tell us if you need
+issues we work on. Then comment on it, and we will assign it to you for 3 days. Tell us if you need
 more time; otherwise we free it for someone else.
 
 You can also open a pull request directly on an issue nobody is assigned to. In that case, you take
