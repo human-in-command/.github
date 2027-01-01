@@ -2,8 +2,9 @@ name: Issue template check
 
 # Reusable check, shared by the organization's repositories: it labels
 # `needs-template` an issue whose body does not contain every required
-# section of one of the applicable forms in .github/ISSUE_TEMPLATE/, and
-# keeps a single comment listing the missing sections of the closest form.
+# section of one of the applicable forms in .github/ISSUE_TEMPLATE/, or
+# whose summary, picture or example is absent, and keeps a single comment
+# listing what to add for the closest form.
 # Repositories opt in with a caller workflow pinned to a commit of this
 # repository (SHA pinning is an organization rule).
 
@@ -15,9 +16,13 @@ on:
         required: true
         type: number
 
+# `actions: write` and `pull-requests: read` run a refused issue gate again
+# once its issue is complete: the caller grants the same four permissions.
 permissions:
+  actions: write
   contents: read
   issues: write
+  pull-requests: read
 
 jobs:
   check:

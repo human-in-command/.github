@@ -29,11 +29,22 @@ tests and project-specific rules: read it first.
   messages or personal data**, synthetic examples only.
 - **Issues follow a form** (Bug report, Feature or task, Epic). With `gh issue create`, which skips
   forms, reproduce the form's `###` headings in the body.
+- **An issue starts with a summary** for someone who has read nothing else: what happens, for whom,
+  what changes. If it changes a screen, it shows a picture, with invented data only; if not, it
+  shows an example. A line `No image: ` or `No example: ` with the reason is always enough.
+- **Before publishing**, maintainers put [`tools/gh-issue-guard`](tools/gh-issue-guard) in front of
+  `gh`, as a link named `gh` in a directory that comes first in `PATH`. An incomplete issue is then
+  refused before it exists, with what to add. `gh issue create --attach 'file.png#what it shows'`
+  adds a picture. To check a text without publishing it:
+  `python3 tools/issue_template.py check --type Feature --title "…" --body-file issue.md`.
 - **Enforcement**: repositories can call the reusable workflow of this repository
   ([`.github/workflows/issue-template.yml`](.github/workflows/issue-template.yml)), pinned by commit
   SHA, which labels a non-conforming issue `needs-template` and keeps one comment listing the
   missing sections. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
   Feature form. A section added later is required only for issues created since then.
+  [`issue-gate.yml`](.github/workflows/issue-gate.yml) also keeps a maintainers' pull request from
+  merging while the issue it closes is incomplete. Contributors only receive advice: nothing is
+  refused to them, on an issue or a pull request.
   The `issue-number` input is a number: a caller that also offers `workflow_dispatch` (whose inputs
   arrive as text) passes `${{ fromJSON(github.event.issue.number || inputs.issue-number) }}`.
 - **Feature ideas & improvements**: open a topic in the repository's **Discussions → Ideas**.

@@ -1,0 +1,61 @@
+name: Issue gate
+
+# Reusable check, shared by the organization's repositories: it refuses a
+# pull request of the team while the issue it closes does not follow a form.
+# Pull requests from a fork always pass, and a failure of the check itself
+# only leaves a warning. Callers run it on `pull_request` and, with a merge
+# queue, on `merge_group` (no pull request number: it passes).
+# The caller file is named `issue-gate.yml`: the issue check looks for that
+# name when it runs a refused gate again after the issue is completed.
+
+on:
+  workflow_call:
+    inputs:
+      pull-request-number:
+        description: Number of the pull request, 0 in a merge queue.
+        required: false
+        default: 0
+        type: number
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  check:
+    name: Issue is complete
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository at the pinned commit
+        continue-on-error: true
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        continue-on-error: true
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML to parse the issue forms
+        continue-on-error: true
+        run: pip install pyyaml==6.0.2
+
+      # Only the verdict (exit 3) blocks; any other failure is a warning.
+      - name: Check the issues this pull request closes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE_CHECK_REPOSITORY: ${{ github.repository }}
+          ISSUE_CHECK_PULL_REQUEST: ${{ inputs.pull-request-number }}
+        run: |
+          code=0
+          python3 tools/issue_template.py gate || code=$?
+          if [ "$code" = 3 ]; then
+            exit 1
+          elif [ "$code" != 0 ]; then
+            echo "::warning::the issue gate could not run: nothing is blocked"
+          fi

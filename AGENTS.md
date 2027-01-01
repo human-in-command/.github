@@ -25,6 +25,8 @@ not ship its own copy. How to contribute: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ```sh
 python3 -m unittest tools/issue_template_test.py          # needs PyYAML; CI runs it
+python3 -m unittest tools/issue_content_test.py
+python3 -m unittest tools/gh_issue_guard_test.py
 python3 -m unittest tools/commit_hygiene_test.py
 scripts/sync-labels.sh <owner/repo> --dry-run
 scripts/sync-protect-main.sh <owner/repo> --dry-run
@@ -38,6 +40,8 @@ Run each script without `--dry-run` only with the maintainer's approval.
   what issues must contain.
 - Callers pin [`issue-template.yml`](.github/workflows/issue-template.yml) by SHA: a change to it,
   to the script or to the forms reaches a repository only when its caller moves to the new commit.
+- The gate blocks only on exit code 3 of `issue_template.py gate`: any other failure must let the
+  pull request pass.
 - `sync-labels.sh` reads only one-line `- {name: "…", color: "…", description: "…"}` entries of
   `labels.yml` and skips any other form without an error.
 

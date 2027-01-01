@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import contextlib
+from datetime import datetime, timedelta, timezone
+import io
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import issue_template  # noqa: E402
@@ -309,6 +312,7 @@ class LaterHeadingTests(unittest.TestCase):
     HEADING = "Who raised this?"
     BEFORE = datetime(2026, 12, 24, 23, 59, 59, tzinfo=timezone.utc)
     SINCE = datetime(2026, 12, 25, tzinfo=timezone.utc)
+    SUMMARY_SINCE = datetime(2027, 1, 2, tzinfo=timezone.utc)
 
     def setUp(self) -> None:
         self.forms = issue_template.load_forms(issue_template.DEFAULT_TEMPLATES_DIR)
@@ -323,7 +327,7 @@ class LaterHeadingTests(unittest.TestCase):
         self.assertEqual(self._missing(_feature_body(), "Feature", self.BEFORE), ())
 
     def test_new_issue_needs_the_section(self) -> None:
-        for created_at in (self.SINCE, None):
+        for created_at in (self.SINCE, self.SUMMARY_SINCE - timedelta(seconds=1)):
             for body, issue_type in ((_bug_body(), "Bug"), (_feature_body(), "Task")):
                 with self.subTest(created_at=created_at, issue_type=issue_type):
                     self.assertEqual(
@@ -333,6 +337,31 @@ class LaterHeadingTests(unittest.TestCase):
                     self.assertEqual(
                         self._missing(complete, issue_type, created_at), ()
                     )
+
+    def test_summary_and_screen_are_required_from_their_date(self) -> None:
+        body = f"{_feature_body()}\n### {self.HEADING}\n\nAn agent\n"
+        for created_at in (self.SUMMARY_SINCE, None):
+            with self.subTest(created_at=created_at):
+                self.assertEqual(
+                    self._missing(body, "Task", created_at),
+                    ("Summary", "Does it change a screen?"),
+                )
+
+    def test_content_counts_only_when_the_form_asks_for_a_summary(self) -> None:
+        body = (
+            f"### Summary\n\n\n### Does it change a screen?\n\nNo\n\n{_feature_body()}"
+            f"\n### {self.HEADING}\n\nAn agent\n"
+        )
+        for created_at, compliant in (
+            (self.SUMMARY_SINCE - timedelta(seconds=1), True),
+            (self.SUMMARY_SINCE, False),
+        ):
+            with self.subTest(created_at=created_at):
+                verdict = _evaluate(
+                    body, issue_type="Task", forms=self.forms, created_at=created_at
+                )
+                self.assertEqual(verdict.compliant, compliant)
+                self.assertEqual(bool(verdict.problems), not compliant)
 
     def test_every_dated_heading_exists_in_the_forms(self) -> None:
         headings = {h for form in self.forms for h in form.required_headings}
@@ -354,8 +383,108 @@ class CommentTests(unittest.TestCase):
         self.assertIn("**Bug report**", comment)
         self.assertIn("`.github/ISSUE_TEMPLATE/1_bug_report.yml`", comment)
         for heading in verdict.missing:
-            self.assertIn(f"- `### {heading}`", comment)
+            self.assertIn(f"- the section `### {heading}`", comment)
         self.assertIn("needs-template", comment)
+
+
+class GateTests(unittest.TestCase):
+    REPOSITORY = "org/product"
+
+    def _run(self, pull: dict, issue: dict | Exception) -> int:
+        def request(method: str, path: str, token: str, payload=None):
+            if "/pulls/" in path:
+                return pull
+            if isinstance(issue, Exception):
+                raise issue
+            return issue
+
+        forms = issue_template.load_forms(issue_template.DEFAULT_TEMPLATES_DIR)
+        with (
+            unittest.mock.patch.object(issue_template, "github_request", request),
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            code = issue_template.run_gate(self.REPOSITORY, 7, forms, "token")
+        self.output = output.getvalue()
+        return code
+
+    def _pull(self, **overrides) -> dict:
+        return {
+            "title": "fix: repair the button (#12)",
+            "body": "",
+            "head": {"repo": {"full_name": self.REPOSITORY}, "sha": "a" * 40},
+            "base": {"ref": "main"},
+        } | overrides
+
+    def _issue(self, **overrides) -> dict:
+        return {
+            "state": "open",
+            "body": _feature_body(),
+            "labels": [],
+            "type": {"name": "Task"},
+            "user": {"type": "User"},
+            "author_association": "MEMBER",
+            "created_at": "2027-02-01T00:00:00Z",
+        } | overrides
+
+    def test_refuses_a_team_pull_request_with_an_incomplete_issue(self) -> None:
+        self.assertEqual(
+            self._run(self._pull(), self._issue()), issue_template.GATE_REFUSED
+        )
+        self.assertIn("#12", self.output)
+        self.assertIn("### Summary", self.output)
+
+    def test_every_other_case_passes_with_the_same_sentence(self) -> None:
+        cases = {
+            "fork": (self._pull(head={"repo": {"full_name": "x/product"}}), self._issue()),
+            "deleted fork": (self._pull(head={"repo": None}), self._issue()),
+            "no issue": (self._pull(title="docs: a word"), self._issue()),
+            "release branch": (self._pull(base={"ref": "release/1.4"}), self._issue()),
+            "outside author": (self._pull(), self._issue(author_association="NONE")),
+            "older issue": (self._pull(), self._issue(
+                created_at="2026-12-01T00:00:00Z")),
+            "closed issue": (self._pull(), self._issue(state="closed")),
+            "a pull request": (self._pull(), self._issue(pull_request={})),
+        }
+        for name, (pull, issue) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self._run(pull, issue), 0)
+                self.assertEqual(self.output.strip(), issue_template.GATE_PASSED)
+
+    def test_a_failed_read_never_blocks(self) -> None:
+        error = issue_template.GitHubError("HTTP 502")
+        self.assertEqual(self._run(self._pull(), error), 0)
+
+    def test_closed_issues(self) -> None:
+        for title, body, expected in (
+            ("fix: a (#12)", "", [12]),
+            ("docs: a", "Fixes #3\n\nCloses: #4, resolves #5", [3, 4, 5]),
+            ("docs: a", "Refs #3, see #4, fixes other/repo#9", []),
+        ):
+            with self.subTest(title=title, body=body):
+                self.assertEqual(
+                    issue_template.closed_issues({"title": title, "body": body}),
+                    expected,
+                )
+
+    def test_a_completed_issue_runs_only_its_refused_gates_again(self) -> None:
+        pulls = [self._pull(), self._pull(title="fix: other (#13)")]
+        for conclusion, expected in (("failure", 1), ("success", 0)):
+            posted: list[str] = []
+
+            def request(method: str, path: str, token: str, payload=None):
+                if method == "POST":
+                    posted.append(path)
+                    return None
+                if "/runs?" in path:
+                    return {"workflow_runs": [{"id": 5, "conclusion": conclusion}]}
+                return pulls
+
+            with (
+                self.subTest(conclusion),
+                unittest.mock.patch.object(issue_template, "github_request", request),
+            ):
+                issue_template.rerun_gates(self.REPOSITORY, 12, "token")
+                self.assertEqual(len(posted), expected)
 
 
 class LabelSpecTests(unittest.TestCase):
