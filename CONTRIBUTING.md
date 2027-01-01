@@ -32,7 +32,10 @@ tests and project-specific rules: read it first.
 - **An issue starts with a summary** for someone who has read nothing else: what happens, for whom,
   what changes. If it changes a screen, it shows a picture, with invented data only; if not, it
   shows an example. A line `No image: ` or `No example: ` with the reason is always enough.
-- **Before publishing**, maintainers check the text:
+- **Before publishing**, maintainers put [`tools/gh-issue-guard`](tools/gh-issue-guard) in front of
+  `gh`, as a link named `gh` in a directory that comes first in `PATH`. An incomplete issue is then
+  refused before it exists, with what to add. `gh issue create --attach 'file.png#what it shows'`
+  adds a picture. To check a text without publishing it:
   `python3 tools/issue_template.py check --type Feature --title "…" --body-file issue.md`.
 - **Enforcement**: repositories can call the reusable workflow of this repository
   ([`.github/workflows/issue-template.yml`](.github/workflows/issue-template.yml)), pinned by commit

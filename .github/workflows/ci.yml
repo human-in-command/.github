@@ -28,6 +28,7 @@ jobs:
         run: |
           python3 -m unittest tools/issue_template_test.py
           python3 -m unittest tools/issue_content_test.py
+          python3 -m unittest tools/gh_issue_guard_test.py
           python3 -m unittest tools/commit_hygiene_test.py
 
   commit-hygiene:

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Stands in front of `gh` under that name: checks an issue before it exists,
+# and hands every other command to the real `gh` untouched.
+set -u
+
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+real=""
+while IFS= read -r candidate; do
+  if [ "$(readlink -f "$candidate")" != "$self" ]; then
+    real="$candidate"
+    break
+  fi
+done < <(type -ap gh)
+if [ -z "$real" ]; then
+  echo "gh-issue-guard: the real gh is not in PATH" >&2
+  exit 127
+fi
+
+if [ "${1:-}" = issue ] && { [ "${2:-}" = create ] || [ "${2:-}" = new ] || [ "${2:-}" = edit ]; }; then
+  GH_ISSUE_GUARD_REAL="$real" exec python3 "$(dirname "$self")/gh_issue_guard.py" "$@"
+fi
+exec "$real" "$@"
