@@ -384,7 +384,7 @@ class CommentTests(unittest.TestCase):
         self.assertIn("`.github/ISSUE_TEMPLATE/1_bug_report.yml`", comment)
         for heading in verdict.missing:
             self.assertIn(f"- the section `### {heading}`", comment)
-        self.assertIn("needs-template", comment)
+        self.assertIn("incomplete", comment)
 
 
 class GateTests(unittest.TestCase):
@@ -442,23 +442,13 @@ class GateTests(unittest.TestCase):
             "outside author": (self._pull(), self._issue(author_association="NONE")),
             "older issue": (self._pull(), self._issue(
                 created_at="2026-12-01T00:00:00Z")),
-            "closed issue": (self._pull(), self._issue(
-                state="closed", labels=[{"name": "needs-template"}],
-                closed_by={"login": "someone"})),
+            "closed issue": (self._pull(), self._issue(state="closed")),
             "a pull request": (self._pull(), self._issue(pull_request={})),
         }
         for name, (pull, issue) in cases.items():
             with self.subTest(name):
                 self.assertEqual(self._run(pull, issue), 0)
                 self.assertEqual(self.output.strip(), issue_template.GATE_PASSED)
-
-    def test_refuses_an_issue_the_check_itself_closed(self) -> None:
-        issue = self._issue(
-            state="closed",
-            labels=[{"name": "needs-template"}],
-            closed_by={"login": "github-actions[bot]"},
-        )
-        self.assertEqual(self._run(self._pull(), issue), issue_template.GATE_REFUSED)
 
     def test_a_failed_read_never_blocks(self) -> None:
         error = issue_template.GitHubError("HTTP 502")
@@ -498,14 +488,7 @@ class GateTests(unittest.TestCase):
 
 
 class ApplyTests(unittest.TestCase):
-    COMPLETE = (
-        "### Summary\n\n- **What happens:** the list is empty\n"
-        "- **For whom:** everyone\n- **What changes:** the list is full\n\n"
-        "### Does it change a screen?\n\nNo\n\nNo example: this is a study\n\n"
-        f"{_feature_body()}\n### Who raised this?\n\nAn agent\n"
-    )
-
-    def _apply(self, **overrides) -> list[tuple[str, str, dict | None]]:
+    def test_an_incomplete_issue_gets_a_label_and_a_comment_and_stays_open(self) -> None:
         issue = {
             "state": "open",
             "body": "text",
@@ -514,12 +497,12 @@ class ApplyTests(unittest.TestCase):
             "user": {"type": "User"},
             "author_association": "MEMBER",
             "created_at": "2027-02-01T00:00:00Z",
-        } | overrides
-        writes: list[tuple[str, str, dict | None]] = []
+        }
+        writes: list[tuple[str, str]] = []
 
         def request(method: str, path: str, token: str, payload=None):
             if method != "GET":
-                writes.append((method, path.removeprefix("/repos/o/r"), payload))
+                writes.append((method, path))
                 return None
             return issue if path.endswith("/issues/5") else []
 
@@ -528,55 +511,14 @@ class ApplyTests(unittest.TestCase):
             unittest.mock.patch.object(issue_template, "github_request", request),
             contextlib.redirect_stdout(io.StringIO()),
         ):
-            self.assertEqual(issue_template.run_apply("o/r", 5, forms, "token"), 0)
-        return writes
-
-    def _states(self, writes: list[tuple[str, str, dict | None]]) -> list[str]:
-        return [payload["state"] for _, path, payload in writes
-                if path == "/issues/5" and payload]
-
-    def test_an_incomplete_issue_of_the_team_is_closed_with_its_reasons(self) -> None:
-        writes = self._apply()
-        self.assertEqual(self._states(writes), ["closed"])
-        comment = next(p for _, path, p in writes if path == "/issues/5/comments")
-        self.assertIn("closed until it is complete", comment["body"])
-        self.assertIn("### Summary", comment["body"])
-        self.assertEqual(writes[-1][1], "/issues/5")
-
-    def test_outsiders_and_older_issues_stay_open(self) -> None:
-        for overrides in (
-            {"author_association": "NONE"},
-            {"author_association": "CONTRIBUTOR"},
-            {"created_at": "2026-12-01T00:00:00Z"},
-        ):
-            with self.subTest(overrides):
-                writes = self._apply(**overrides)
-                self.assertEqual(self._states(writes), [])
-                self.assertIn(("POST", "/issues/5/labels",
-                               {"labels": ["needs-template"]}), writes)
-
-    def test_a_completed_issue_opens_again(self) -> None:
-        closed = {
-            "state": "closed",
-            "labels": [{"name": "needs-template"}],
-            "closed_by": {"login": "github-actions[bot]"},
-        }
-        writes = self._apply(body=self.COMPLETE, **closed)
-        self.assertEqual(self._states(writes), ["open"])
-        self.assertEqual(self._states(self._apply(**closed)), [])
-
-    def test_an_issue_someone_closed_is_left_alone(self) -> None:
-        for body in ("text", self.COMPLETE):
-            with self.subTest(body=body):
-                self.assertEqual(
-                    self._apply(
-                        body=body,
-                        state="closed",
-                        labels=[{"name": "needs-template"}],
-                        closed_by={"login": "someone"},
-                    ),
-                    [],
-                )
+            issue_template.run_apply("o/r", 5, forms, "token")
+        self.assertEqual(
+            writes,
+            [
+                ("POST", "/repos/o/r/issues/5/labels"),
+                ("POST", "/repos/o/r/issues/5/comments"),
+            ],
+        )
 
 
 class LabelSpecTests(unittest.TestCase):
@@ -585,7 +527,7 @@ class LabelSpecTests(unittest.TestCase):
             labels_file = Path(tmp) / "labels.yml"
             labels_file.write_text(
                 '- {name: "study", color: "1d76db", description: "Study"}\n'
-                '- {name: "needs-template", color: "d93f0b", '
+                '- {name: "incomplete", color: "d93f0b", '
                 'description: "Issue does not follow one of the issue forms"}\n',
                 encoding="utf-8",
             )

@@ -1,11 +1,10 @@
 name: Issue template check
 
 # Reusable check, shared by the organization's repositories: it labels
-# `needs-template` an issue whose body does not contain every required
+# `incomplete` an issue whose body does not contain every required
 # section of one of the applicable forms in .github/ISSUE_TEMPLATE/, or
 # whose summary, picture or example is absent, and keeps a single comment
 # listing what to add for the closest form.
-# A recent issue of the team stays closed until it is complete.
 # Repositories opt in with a caller workflow pinned to a commit of this
 # repository (SHA pinning is an organization rule).
 
@@ -57,7 +56,7 @@ jobs:
       # The issue title and body never reach a shell: the script only
       # receives the repository and the issue number, and reads everything
       # else through the GitHub API.
-      - name: Check the issue and apply the needs-template label
+      - name: Check the issue and apply the `incomplete` label
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ISSUE_CHECK_REPOSITORY: ${{ github.repository }}

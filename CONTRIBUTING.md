@@ -39,11 +39,9 @@ tests and project-specific rules: read it first.
   `python3 tools/issue_template.py check --type Feature --title "…" --body-file issue.md`.
 - **Enforcement**: repositories can call the reusable workflow of this repository
   ([`.github/workflows/issue-template.yml`](.github/workflows/issue-template.yml)), pinned by commit
-  SHA, which labels a non-conforming issue `needs-template` and keeps one comment listing the
-  missing sections. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
+  SHA. An incomplete issue stays open, whatever tool created it, with the `incomplete` label and
+  one comment listing what to add. Both go away by themselves once it is complete. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
   Feature form. A section added later is required only for issues created since then.
-  A maintainers' issue created since 1 January 2027, 18:00 UTC, is also closed until it is complete, whatever tool
-  created it, and opens again by itself once edited.
   [`issue-gate.yml`](.github/workflows/issue-gate.yml) also keeps a maintainers' pull request from
   merging while the issue it closes is incomplete. Contributors only receive advice: nothing is
   refused to them, on an issue or a pull request.
