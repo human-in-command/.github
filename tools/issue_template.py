@@ -19,14 +19,13 @@ what the newest sections say.
 Three modes:
 - ``check``: pure validation of one issue body (CLI arguments or the
   ISSUE_BODY, ISSUE_LABELS, ISSUE_TYPE, ISSUE_AUTHOR_TYPE variables);
-  exits 1 when the issue would be labeled `needs-template`. Run it before
+  exits 1 when the issue would be labeled `incomplete`. Run it before
   publishing an issue.
 - ``apply``: fetches the issue through the GitHub API (the title and the
-  body never reach a shell), then adds or removes the `needs-template`
+  body never reach a shell), then adds or removes the `incomplete`
   label and keeps a single comment listing the missing sections of the
-  closest form (updated, never duplicated). A recent issue of the team is
-  also closed until it is complete, whatever tool created it, then opened
-  again. The refused gate of its open pull requests then runs again.
+  closest form (updated, never duplicated). It then runs again the gate of
+  the open pull requests that close this issue and had been refused.
 - ``gate``: refuses a pull request of the team (exit ``GATE_REFUSED``) while
   an issue it closes, opened by the team, does not follow a form. Every other
   pull request passes with the same sentence, and so does a failed read.
@@ -50,7 +49,7 @@ import yaml
 
 import issue_content
 
-LABEL_NAME = "needs-template"
+LABEL_NAME = "incomplete"
 COMMENT_MARKER = "<!-- org-issue-template-check -->"
 # Labels that override the type-derived form.
 EXEMPT_LABELS = frozenset({"epic"})
@@ -65,7 +64,6 @@ HEADINGS_REQUIRED_SINCE = {
     issue_content.SUMMARY_HEADING: datetime(2027, 1, 1, 18, tzinfo=timezone.utc),
     issue_content.SCREEN_HEADING: datetime(2027, 1, 1, 18, tzinfo=timezone.utc),
 }
-WORKFLOW_ACTOR = "github-actions[bot]"
 TEAM_ASSOCIATIONS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
 GATE_REFUSED = 3
 GATE_PASSED = "OK: nothing to fix in an issue before merging"
@@ -80,7 +78,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TEMPLATES_DIR = _REPO_ROOT / ".github" / "ISSUE_TEMPLATE"
 DEFAULT_LABELS_FILE = _REPO_ROOT / "labels.yml"
 _DEFAULT_LABEL_COLOR = "d93f0b"
-_DEFAULT_LABEL_DESCRIPTION = "Issue does not follow one of the issue forms"
+_DEFAULT_LABEL_DESCRIPTION = "Something is missing, the comment of the check says what"
 
 
 @dataclass(frozen=True)
@@ -266,15 +264,13 @@ def evaluate_issue(
     )
 
 
-def comment_markdown(verdict: Verdict, closed: bool = False) -> str:
+def comment_markdown(verdict: Verdict) -> str:
     """The single upserted comment: closest form and its missing sections."""
     assert verdict.closest is not None
     form = verdict.closest
     lines = [
         COMMENT_MARKER,
-        "This issue is closed until it is complete. Edit it: it opens again by itself."
-        if closed
-        else "This issue does not follow an organization issue form yet.",
+        "This issue is incomplete. It stays open, and its label says so.",
         "",
         f"The closest form is **{form.name}** "
         f"(`.github/ISSUE_TEMPLATE/{form.filename}`). To add:",
@@ -289,13 +285,10 @@ def comment_markdown(verdict: Verdict, closed: bool = False) -> str:
         f"`{LABEL_NAME}` label is removed automatically once the issue is "
         "complete.",
         "",
+        "If you are not part of the team, this is only advice: nothing is "
+        "refused, and we can complete the issue for you.",
+        "",
     ]
-    if not closed:
-        lines += [
-            "If you are not part of the team, this is only advice: nothing is "
-            "refused, and we can complete the issue for you.",
-            "",
-        ]
     return "\n".join(lines)
 
 
@@ -433,28 +426,6 @@ def _evaluate_api_issue(issue: dict[str, Any], forms: list[IssueForm]) -> Verdic
     )
 
 
-def closes_while_incomplete(issue: dict[str, Any]) -> bool:
-    """A team issue, recent enough for the summary to be required."""
-    created_at = _creation_time(issue.get("created_at"))
-    return (
-        issue.get("author_association") in TEAM_ASSOCIATIONS
-        and created_at is not None
-        and created_at >= HEADINGS_REQUIRED_SINCE[issue_content.SUMMARY_HEADING]
-    )
-
-
-def closed_by_the_check(issue: dict[str, Any]) -> bool:
-    return (
-        issue.get("state") == "closed"
-        and LABEL_NAME in _label_names(issue)
-        and (issue.get("closed_by") or {}).get("login") == WORKFLOW_ACTOR
-    )
-
-
-def _set_state(token: str, repository: str, number: int, **state: str) -> None:
-    github_request("PATCH", f"/repos/{repository}/issues/{number}", token, state)
-
-
 def closed_issues(pull: dict[str, Any]) -> list[int]:
     """Issues a pull request closes: closing words, or `(#N)` ending the title."""
     numbers: list[str] = CLOSED_ISSUE.findall(pull.get("body") or "")
@@ -481,7 +452,7 @@ def refused_issues(
             continue
         if (
             "pull_request" in issue
-            or not (issue.get("state") == "open" or closed_by_the_check(issue))
+            or issue.get("state") != "open"
             or issue.get("author_association") not in TEAM_ASSOCIATIONS
         ):
             continue
@@ -536,8 +507,7 @@ def rerun_gates(repository: str, number: int, token: str) -> None:
 def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) -> int:
     """Fetch the issue, check it, then apply the label and the comment."""
     issue = github_request("GET", f"/repos/{repository}/issues/{number}", token)
-    was_closed = closed_by_the_check(issue)
-    if issue.get("state") != "open" and not was_closed:
+    if issue.get("state") != "open":
         print(f"issue #{number} is not open: nothing to do")
         return 0
 
@@ -547,8 +517,6 @@ def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) 
     if verdict.exempt or verdict.compliant:
         reason = "exempt (bot or epic)" if verdict.exempt else "follows a form"
         print(f"issue #{number}: {reason}: label and comment removed if present")
-        if was_closed:
-            _set_state(token, repository, number, state="open")
         _remove_label_and_comment(token, repository, number, has_label)
         try:
             rerun_gates(repository, number, token)
@@ -569,8 +537,7 @@ def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) 
             token,
             {"labels": [LABEL_NAME]},
         )
-    closes = closes_while_incomplete(issue)
-    body = comment_markdown(verdict, closes)
+    body = comment_markdown(verdict)
     comment_id = _find_own_comment(token, repository, number)
     if comment_id is None:
         github_request(
@@ -585,10 +552,6 @@ def run_apply(repository: str, number: int, forms: list[IssueForm], token: str) 
             f"/repos/{repository}/issues/comments/{comment_id}",
             token,
             {"body": body},
-        )
-    if closes and not was_closed:
-        _set_state(
-            token, repository, number, state="closed", state_reason="not_planned"
         )
     return 0
 
