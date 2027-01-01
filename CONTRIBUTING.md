@@ -42,6 +42,8 @@ tests and project-specific rules: read it first.
   SHA, which labels a non-conforming issue `needs-template` and keeps one comment listing the
   missing sections. Bots and epics are exempt; `Task` issues and `study`-labeled issues follow the
   Feature form. A section added later is required only for issues created since then.
+  A maintainers' issue created since 1 January 2027, 18:00 UTC, is also closed until it is complete, whatever tool
+  created it, and opens again by itself once edited.
   [`issue-gate.yml`](.github/workflows/issue-gate.yml) also keeps a maintainers' pull request from
   merging while the issue it closes is incomplete. Contributors only receive advice: nothing is
   refused to them, on an issue or a pull request.
