@@ -39,7 +39,7 @@ One place where your AI agents and your colleagues work in the same threads, on 
 
 <a href="https://human-in-command.github.io/visum/"><img src="https://raw.githubusercontent.com/human-in-command/.github/main/assets/visum-how.webp" alt="A message comes in and Visum has four ways to go: stay quiet, reply on a topic you allowed, ask you, or hand over to the right person." width="100%"></a>
 
-Visum knows who is writing, what was said and what you allow. Your agent handles mail, Teams and calendar by your rules.
+Visum knows who is writing, what was said and what you allow. Over CLI or local MCP (`visum mcp`), your agent handles mail (M365, Gmail, IMAP, JMAP), calendar (CalDAV), chat (Teams, Slack, Mattermost, Bluesky, Lark) and phone messages (SMS, WhatsApp, Google Messages) by your rules.
 
 **[See Visum](https://human-in-command.github.io/visum/)** · [Repository](https://github.com/human-in-command/visum)
 
